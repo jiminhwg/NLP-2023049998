@@ -27,7 +27,7 @@ results_hw3/                 saved outputs of the HW3 run (final)
   handcheck_blind.csv          the same sample, shuffled, without the method; contains my labels
   handcheck_key.csv            method and source for each row of handcheck_blind.csv
   random_examples.csv          seeded random sample of valid and failed attacks (written by reproduce_tables.py)
-results_hw2/                 saved outputs of the HW2 run, kept for comparison (main_llm_v3.jsonl and the matching files)
+results/                 saved outputs of the HW2 run, kept for comparison (main_llm_v3.jsonl and the matching files)
 ```
 
 Model checkpoints are not included; they are downloaded from Hugging Face at run time.
