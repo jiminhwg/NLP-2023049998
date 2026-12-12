@@ -3,85 +3,121 @@
 The experiment compares a word-level attack (TextFooler) with iterative LLM sentence rewriting on SST-2 and measures how often an adversarial example built against one classifier also fools the other two.
 
 Repository: https://github.com/jiminhwg/NLP-2023049998
+
+```
+git clone https://github.com/jiminhwg/NLP-2023049998.git
+cd NLP-2023049998
+```
+
 ## Contents
 
 ```
-main.ipynb   attacks and all analyses; needs a GPU (run on Kaggle, Tesla T4)
+hw3_experiment.ipynb         HW3 run (final results): source-specific LLM seeds, package versions, second judge; needs a GPU
+hw2_experiment_final.ipynb   HW2 run: one LLM seed per sentence shared by all three source classifiers
 reproduce_tables.py          recomputes the tables from the saved results; CPU only
 requirements.txt             packages for reproduce_tables.py
 README.md
-results/                     saved outputs of the reported run (about 0.7 MB in total)
+results_hw3/                 saved outputs of the HW3 run (final)
   main_textfooler.jsonl        one record per (source classifier, sentence) for TextFooler
-  main_llm_v3.jsonl            same for LLM rewriting, including the kept rewrite and its query count
-  judge_cache.json             sentiment judgments for every text the judge saw
+  main_llm_v4.jsonl            same for LLM rewriting
+  judge_cache.json             sentiment judgments (Qwen) for every text the judge saw
+  judge2_cache.json            sentiment judgments (second judge) for the originals and every valid rewrite
   main_transfer_table.csv      per-pair transfer table (written by the notebook, Section 5.2)
   handcheck.csv                sampled examples with method and source (not blind)
   handcheck_blind.csv          the same sample, shuffled, without the method; contains my labels
   handcheck_key.csv            method and source for each row of handcheck_blind.csv
   random_examples.csv          seeded random sample of valid and failed attacks (written by reproduce_tables.py)
+results_hw2/                 saved outputs of the HW2 run, kept for comparison (main_llm_v3.jsonl and the matching files)
 ```
 
 Model checkpoints are not included; they are downloaded from Hugging Face at run time.
 
 ## Environment
 
-**Tables script (`reproduce_tables.py`).** Python 3 with `pandas` and `numpy`. It was tested in a clean directory with Python 3.12.3, pandas 3.0.6 and numpy 2.5.4. That is not the environment of the reported run.
+**HW3 notebook (Kaggle, Tesla T4, Internet on).** Versions printed by Section 1.2 of `hw3_experiment.ipynb`:
 
-**Full pipeline (notebook).** Kaggle notebook with Internet and a GPU (Tesla T4), Python 3.13. The install cell has no version pins, and the package versions of the reported run were not recorded.
+| Package | Version |
+|---|---|
+| Python | 3.13.16 |
+| torch | 2.11.0+cu130 |
+| transformers | 4.57.6 |
+| textattack | 0.3.11 |
+| sentence-transformers | 5.7.0 |
+| datasets | 4.8.5 |
+| accelerate | 1.15.0 |
+| pandas | 2.3.3 |
+| numpy | 2.1.3 |
+| scikit-learn | 1.6.1 |
+| nltk | 3.9.1 |
 
-Models and data come from Hugging Face and are not pinned to a revision (the same list is Table 4 of the paper):
+Total run time of the HW3 run: `[TODO: fill in]`. The HW2 run took 3 h 14 min 45 s; its package versions were not recorded.
+
+**Tables script (`reproduce_tables.py`).** Python 3 with `pandas` and `numpy`. It was tested in a clean directory with Python 3.12.3, pandas 3.0.6 and numpy 2.5.4, not in the Kaggle environment above.
+
+Models and data come from Hugging Face and are not pinned to a revision:
 
 | Role | Name |
 |---|---|
 | Classifier | `textattack/bert-base-uncased-SST-2` |
 | Classifier | `textattack/roberta-base-SST-2` |
 | Classifier | `distilbert/distilbert-base-uncased-finetuned-sst-2-english` |
-| Rewriting model and sentiment judge | `Qwen/Qwen2.5-3B-Instruct` (fp16) |
+| Rewriting model and first sentiment judge | `Qwen/Qwen2.5-3B-Instruct` (fp16) |
+| Second sentiment judge | `microsoft/Phi-3.5-mini-instruct` (fp16); license: `[TODO: check the model page]` |
 | Similarity encoder | `sentence-transformers/all-MiniLM-L6-v2` |
 | NLI check | `roberta-large-mnli` |
-| Data | GLUE SST-2 (`load_dataset('glue', 'sst2')`), validation split |
+| Data | GLUE SST-2 (`load_dataset('glue', 'sst2')`), validation split; license: `[TODO: quote the dataset card]` |
 
-Total run time of the reported run (both attacks, all three sources): 3 h 14 min 45 s.
-
-## Reproducing the tables in the draft
+## Reproducing the HW3 tables
 
 ### From the saved results (no GPU)
 
 ```
 pip install -r requirements.txt
-python reproduce_tables.py --results_dir results/ --out_csv per_pair_table.csv --examples_csv results/random_examples.csv
+python reproduce_tables.py --results_dir results_hw3/ --llm_file main_llm_v4.jsonl --out_csv per_pair_table.csv --examples_csv results_hw3/random_examples.csv
 ```
 
-The script prints one block per result. Table numbers refer to the HW2 draft.
+The script prints one block per result. Fill in the paper's table numbers in the first column.
 
-| Draft table | Content | Block printed by the script |
-|---|---|---|
-| Table 1 | Valid source attack rates and counts | `Source success`, last column (`valid`) |
-| Table 2 | Conditional transfer rate for each of the six pairs, with the 95% interval of the LLM minus TextFooler difference | `Per-pair transfer`; the same table is written to `per_pair_table.csv` |
-| Table 3 | Pooled conditional and unconditional rates at similarity 0.80 (exploratory) | `Pooled transfer`, threshold 0.8 |
-| Table 5 (appendix) | TextFooler success before and after each validity check | `Source success`, columns `fooled`, `sim_ok`, `valid` |
-| Table 6 (appendix) | Mean queries per attack and per valid attack | `Classifier queries` |
-| Table 7 (appendix), rows with similarity 0.85 | Sensitivity analysis | `Pooled transfer`, threshold 0.85 |
-| Table 7 (appendix), row "Unique-text examples only" | Conditional rates after removing examples whose exact text is valid on more than one source | `Exploratory: examples whose exact text is valid on another source`, line `unique-text only` |
+| Paper table / content | Block printed by the script |
+|---|---|
+| `[TODO]` Valid source attack rates and counts | `Source success`, last column (`valid`) |
+| `[TODO]` Conditional transfer rate per pair with the interval of the LLM minus TextFooler difference; the figure | `Per-pair transfer`; also written to `per_pair_table.csv` (identical to `results_hw3/main_transfer_table.csv`) |
+| `[TODO]` Pooled conditional and unconditional rates at similarity 0.80 (exploratory) | `Pooled transfer`, threshold 0.8 |
+| `[TODO]` (appendix) TextFooler success before and after each check | `Source success`, columns `fooled`, `sim_ok`, `valid` |
+| `[TODO]` (appendix) Mean queries per attack and per valid attack | `Classifier queries` |
+| `[TODO]` (appendix) Rows with similarity 0.85 | `Pooled transfer`, threshold 0.85 |
+| `[TODO]` (appendix) Row "shared-text examples removed" | `Exploratory: examples whose exact text is valid on another source`, line `unique-text only` |
+| `[TODO]` (appendix) Row "accepted by both judges", and the second-judge counts | `Second sentiment judge` (reads `judge2_cache.json`) |
+| `[TODO]` Hand-check counts and Wilson intervals | `Hand-check counts` (reads `handcheck_blind.csv` and `handcheck_key.csv` or `handcheck.csv`) |
+| `[TODO]` Random examples | `--examples_csv` |
 
 ### Only in the notebook (needs the GPU and the models)
 
-| Draft content | Notebook section |
+| Content | Notebook section |
 |---|---|
-| Table 4 (appendix): clean accuracy of the three classifiers | 2.1 (checkpoint IDs: 1.3) |
-| Judge agreement with the gold labels, 96.0% (Section 3.2) | 3.2 |
-| TextFooler and LLM attacks (hours) | 4.1, 4.2 |
-| Table 8 (appendix): NLI contradiction and entailment | 6.2 |
-| Table 7 (appendix), rows "No NLI contradiction" and "Mutual entailment only" | 6.3 |
-| Hand-check counts (Section 6.1): labeling and results | 6.1, 6.4 |
+| Clean accuracy of the three classifiers (checkpoint table) | 2.1 (checkpoint IDs: 1.4) |
+| Judge agreement with the gold labels on the original sentences, 96.0% | 3.2 |
+| TextFooler and LLM attacks | 4.1, 4.2 |
+| NLI check table | 6.2 |
+| Rows "No NLI contradiction" and "Mutual entailment only" | 6.3 |
+| Blind hand labeling | 6.1 |
+| Second judge agreement with the gold labels on the originals | 7.1 |
 
-To rerun the notebook: upload it to a Kaggle notebook with Internet and the T4 GPU on, run the cells from top to bottom, and restart the session after the install cell if asked. The settings are in Section 1.2 (`mode = 'main'`, 200 validation sentences). Attack results are appended after every sentence and finished sentences are skipped on a re-run, so an interrupted run can be resumed.
+To rerun the notebook: upload `hw3_experiment.ipynb` to a Kaggle notebook with Internet and the T4 GPU on, run the cells from top to bottom, and restart the session after the install cell if asked. Settings are in Section 1.3 (`mode = 'main'`, 200 validation sentences). Attack results are appended after every sentence and finished sentences are skipped on a re-run, so an interrupted run can be resumed. For a quick test, set `mode='pilot'` and `n_sentences['pilot']` to 3.
 
-Section 5.3 of the notebook regenerates the three `handcheck*.csv` files and overwrites any saved labels. When rerunning, copy `results/handcheck_blind.csv` and `results/handcheck_key.csv` back after running 5.3 and skip 6.1.
+Section 5.3 of the notebook regenerates the three `handcheck*.csv` files and overwrites any saved labels. Copy `results_hw3/handcheck_blind.csv` and `handcheck_key.csv` back after running 5.3 and skip 6.1 if you want to reuse my labels. Section 7.1 frees the GPU memory used by Qwen, so run it last.
 
-### Additional outputs not reported in the draft
+### Additional outputs not reported in the paper
 
-The script also prints the mean edit ratio and similarity of valid examples (edit-size terciles), how many TextFooler examples the judge removes and how those transfer, how concentrated the valid examples are across sentences, the transfer rate by round of success, and Wilson intervals for the hand-check counts (typed in from the notebook output). `results/random_examples.csv`, written by the command above, is a seeded random sample of 3 valid and 3 failed attacks per method (columns: method, source, sid, outcome, sim, queries, text, adv).
+The script also prints the mean edit ratio and similarity of valid examples (edit-size terciles; the notebook's terciles use `pd.qcut` and can differ by one example), how many TextFooler examples the judge removes and how those transfer, how concentrated the valid examples are across sentences, and the transfer rate by round of success.
+
+## The HW2 run
+
+`results_hw2/` holds the HW2 outputs, where one LLM seed per sentence was shared by all three source classifiers.
+
+```
+python reproduce_tables.py --results_dir results_hw2/
+```
 
 ## Random seeds
 
@@ -89,21 +125,24 @@ The script also prints the mean edit ratio and similarity of valid examples (edi
 |---|---|
 | Global (`random`, NumPy, PyTorch) | 42 (`CFG['seed']`) |
 | Sentence selection | `RandomState(42)` |
-| LLM sampling | 42 + sentence id, set before each (sentence, source) attack. The same seed is used for all three sources |
+| LLM sampling, HW3 | 42 + sentence id + 100003 x (index of the source classifier + 1), set before each (sentence, source) attack (`seed_per_source=True`) |
+| LLM sampling, HW2 | 42 + sentence id, the same for all three sources |
 | Bootstrap, per-pair table | `RandomState(0)`, 2000 resamples |
 | Bootstrap, pooled and NLI-subset comparisons | `RandomState(1)`, 2000 resamples |
 | Bootstrap, judge-removal comparison (script) | `RandomState(2)`, 2000 resamples |
 | Bootstrap, unique-text comparison (script) | `RandomState(3)`, 2000 resamples |
+| Bootstrap, second-judge comparison (notebook 7.1 and script) | `RandomState(5)`, 2000 resamples |
 | Hand-check sample and its shuffle | `random_state=0` |
 | Random examples (`random_examples.csv`) | `random_state=0` |
 
 ## Design notes and known sources of variation
 
-- **The LLM seed is shared across source classifiers.** The first prompt for a sentence does not depend on the source classifier, so with the same seed the first round of candidates is identical for all three sources, and later rounds often coincide. As a result, 22 of the 76 valid LLM examples have the same text as a valid example on another source. With those removed from both methods, the pooled conditional difference is -0.013 (95% CI [-0.112, 0.077]; Table 7, row "Unique-text examples only"). An independent seed per source would remove this dependence.
-- LLM sampling is seeded, but sampled text can differ across GPU types and library versions. `results/main_llm_v3.jsonl` holds the rewrites behind every reported number, so the transfer tables and analyses can be recomputed from it without calling the LLM.
-- Models and data are not pinned to a revision, and package versions were not recorded.
-- The clean accuracies, judge agreement, NLI numbers and hand-check counts in the paper come from the notebook, not from the script.
-- A fresh full run is expected to give similar, not identical, LLM numbers. I did not check how deterministic TextFooler is across TextAttack versions.
+- **The HW2 run shared the LLM seed across sources.** The first prompt for a sentence does not depend on the source classifier, so the first round of candidates was identical for all three sources, and 22 of the 76 valid HW2 LLM examples had the same text as a valid example on another source. In the HW3 run none of the 64 valid LLM examples does (33 of the 291 valid TextFooler examples still do, because the same word substitutions can be found against different classifiers).
+- **TextFooler is deterministic across sessions.** The HW3 notebook did not find the HW2 TextFooler file, so it reran TextFooler; all 600 records match the HW2 run (same texts, success flags, similarities, query counts and target outcomes).
+- **LLM sampling is seeded, but results differ between runs.** The pooled conditional LLM rate was 0.421 in the HW2 run and 0.414 in the HW3 run; per-pair LLM rates moved by up to about 0.19. Sampled text can also differ across GPU types and library versions, so `results_hw3/main_llm_v4.jsonl` is the source of truth for every reported number.
+- Models and data are not pinned to a revision.
+- The clean accuracies, judge agreement on the originals, NLI numbers and the second judge's agreement on the originals come from the notebook, not from the script.
+- The hand check is a single annotator's blind labeling of 30 examples per method. `[TODO: confirm every row is labeled; one LLM row was unlabeled in the version I checked]`
 
 ## Fresh-machine check
 
