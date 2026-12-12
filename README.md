@@ -78,18 +78,18 @@ python reproduce_tables.py --results_dir results_hw3/ --llm_file main_llm_v4.jso
 
 The script prints one block per result. Fill in the paper's table numbers in the first column.
 
-| Paper table / content | Block printed by the script |
+| Paper table / content | Corresponding script output |
 |---|---|
-| `[TODO]` Valid source attack rates and counts | `Source success`, last column (`valid`) |
-| `[TODO]` Conditional transfer rate per pair with the interval of the LLM minus TextFooler difference; the figure | `Per-pair transfer`; also written to `per_pair_table.csv` (identical to `results_hw3/main_transfer_table.csv`) |
-| `[TODO]` Pooled conditional and unconditional rates at similarity 0.80 (exploratory) | `Pooled transfer`, threshold 0.8 |
-| `[TODO]` (appendix) TextFooler success before and after each check | `Source success`, columns `fooled`, `sim_ok`, `valid` |
-| `[TODO]` (appendix) Mean queries per attack and per valid attack | `Classifier queries` |
-| `[TODO]` (appendix) Rows with similarity 0.85 | `Pooled transfer`, threshold 0.85 |
-| `[TODO]` (appendix) Row "shared-text examples removed" | `Exploratory: examples whose exact text is valid on another source`, line `unique-text only` |
-| `[TODO]` (appendix) Row "accepted by both judges", and the second-judge counts | `Second sentiment judge` (reads `judge2_cache.json`) |
-| `[TODO]` Hand-check counts and Wilson intervals | `Hand-check counts` (reads `handcheck_blind.csv` and `handcheck_key.csv` or `handcheck.csv`) |
-| `[TODO]` Random examples | `--examples_csv` |
+| **Table 1.** Valid source attack rates and counts | `Source success` — last column (`valid`) |
+| **Table 2.** Conditional transfer rates and LLM–TextFooler differences with confidence intervals | `Per-pair transfer`; also saved to `per_pair_table.csv` (identical to `results_hw3/main_transfer_table.csv`) |
+| **Table 3.** Pooled conditional and unconditional transfer rates at similarity threshold 0.80 (exploratory) | `Pooled transfer` — threshold `0.8` |
+| **Appendix: TextFooler attack funnel** — success rates before and after each validity check | `Source success` — columns `fooled`, `sim_ok`, and `valid` |
+| **Appendix: Classifier query usage** — mean queries per attack and per valid attack | `Classifier queries` |
+| **Appendix: Similarity sensitivity analysis** — pooled transfer rates at threshold 0.85 | `Pooled transfer` — threshold `0.85` |
+| **Appendix: Unique-text analysis** — transfer rates after removing examples whose exact text is valid for another source | `Exploratory: examples whose exact text is valid on another source` — line `unique-text only` |
+| **Appendix: Second sentiment judge** — second-judge counts and results for examples accepted by both judges | `Second sentiment judge` (reads `judge2_cache.json`) |
+| **Appendix: Manual sentiment evaluation** — hand-check counts and Wilson confidence intervals | `Hand-check counts` (reads `handcheck_blind.csv` and `handcheck_key.csv`, or `handcheck.csv`) |
+| **Appendix: Qualitative examples** — randomly selected adversarial examples | `--examples_csv` |
 
 ### Only in the notebook (needs the GPU and the models)
 
