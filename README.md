@@ -13,7 +13,7 @@ cd NLP-2023049998
 
 ```
 hw3_experiment.ipynb         HW3 run (final results): source-specific LLM seeds, package versions, second judge; needs a GPU
-hw2_experiment_final.ipynb   HW2 run: one LLM seed per sentence shared by all three source classifiers
+hw2_experiment.ipynb         HW2 run: one LLM seed per sentence shared by all three source classifiers
 reproduce_tables.py          recomputes the tables from the saved results; CPU only
 requirements.txt             packages for reproduce_tables.py
 README.md
@@ -50,7 +50,7 @@ Model checkpoints are not included; they are downloaded from Hugging Face at run
 | scikit-learn | 1.6.1 |
 | nltk | 3.9.1 |
 
-Total run time of the HW3 run: `[TODO: fill in]`. The HW2 run took 3 h 14 min 45 s; its package versions were not recorded.
+Total run time of the HW3 run: `3 h 38 min`. The HW2 run took 3 h 14 min; its package versions were not recorded.
 
 **Tables script (`reproduce_tables.py`).** Python 3 with `pandas` and `numpy`. It was tested in a clean directory with Python 3.12.3, pandas 3.0.6 and numpy 2.5.4, not in the Kaggle environment above.
 
