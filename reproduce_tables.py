@@ -265,27 +265,79 @@ def second_judge(df, sids, path):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser()
-    p.add_argument('--results_dir', default='results')
-    p.add_argument('--out_csv', default=None, help='optional path for the per-pair table')
-    p.add_argument('--tf_file', default='main_textfooler.jsonl', help='TextFooler result file inside results_dir')
-    p.add_argument('--llm_file', default='main_llm_v3.jsonl', help='LLM result file inside results_dir (main_llm_v4.jsonl for the HW3 run)')
-    p.add_argument('--judge2_file', default='judge2_cache.json', help='second-judge cache inside results_dir (optional)')
-    p.add_argument('--examples_csv', default=None, help='optional path for the seeded random examples')
+    p = argparse.ArgumentParser(
+        description='Recompute HW3 experimental tables and analyses.'
+    )
+
+    p.add_argument(
+        '--results_dir',
+        default='results_hw3',
+        help='Directory containing the HW3 experimental result files.'
+    )
+
+    p.add_argument(
+        '--out_csv',
+        default='per_pair_table.csv',
+        help='Output path for the per-pair transfer table.'
+    )
+
+    p.add_argument(
+        '--tf_file',
+        default='main_textfooler.jsonl',
+        help='TextFooler result file inside results_dir.'
+    )
+
+    p.add_argument(
+        '--llm_file',
+        default='main_llm_v4.jsonl',
+        help='HW3 LLM result file inside results_dir.'
+    )
+
+    p.add_argument(
+        '--judge2_file',
+        default='judge2_cache.json',
+        help='Second sentiment-judge cache inside results_dir.'
+    )
+
+    p.add_argument(
+        '--examples_csv',
+        default='random_examples.csv',
+        help='Output path for 12 randomly selected qualitative examples.'
+    )
+
     args = p.parse_args()
+
     df = load(args.results_dir, args.tf_file, args.llm_file)
     sids = np.array(sorted(df.sid.unique()))
+
     source_success(df, len(sids))
     res = per_pair(df, sids)
+
     print('\n=== Pooled transfer (exploratory) ===')
     for th in (0.80, 0.85):
         pooled(df, sids, th)
+
     queries(df)
     edit_size(df)
     analysis_extras(df, sids)
-    if os.path.exists(os.path.join(args.results_dir, args.judge2_file)):
-        second_judge(df, sids, os.path.join(args.results_dir, args.judge2_file))
+
+    judge2_path = os.path.join(args.results_dir, args.judge2_file)
+    if os.path.exists(judge2_path):
+        second_judge(df, sids, judge2_path)
+
     if args.out_csv:
-        res.to_csv(args.out_csv, index=False)
+        out_path = (
+            args.out_csv
+            if os.path.isabs(args.out_csv)
+            else os.path.join(args.results_dir, args.out_csv)
+        )
+        res.to_csv(out_path, index=False)
+        print(f'\nSaved per-pair results to {out_path}')
+
     if args.examples_csv:
-        random_examples(df, args.examples_csv)
+        examples_path = (
+            args.examples_csv
+            if os.path.isabs(args.examples_csv)
+            else os.path.join(args.results_dir, args.examples_csv)
+        )
+        random_examples(df, examples_path)
